@@ -446,12 +446,79 @@ Ao iniciar uma semana:
     }).join("");
   }
 
+  function renderPerformance() {
+    const st = getState();
+    const history = st.history || [];
+    const sheetBtn = document.getElementById("openGoogleSheetBtn");
+    const sheetUrl = (st.profile && st.profile.googleSheetUrl) || "";
+    if (sheetUrl) {
+      sheetBtn.href = sheetUrl;
+      sheetBtn.classList.remove("hidden");
+    } else {
+      sheetBtn.classList.add("hidden");
+    }
+
+    const chart = document.getElementById("perfChart");
+    const recent = history.slice(-10);
+    chart.innerHTML = recent.length
+      ? recent.map((h) => {
+          const shortDate = (h.date || "").slice(5).split("-").reverse().join("/");
+          const pct = Math.max(0, Math.min(100, Number(h.pct) || 0));
+          return `
+            <div class="perf-bar-col" title="${escapeHtml(h.date)}: ${pct}% (${h.outreach || 0} abordagens)">
+              <span class="perf-bar-pct">${pct}%</span>
+              <div class="perf-bar-fill ${pct >= 75 ? "high" : ""}" style="height:${Math.max(8, pct)}%;"></div>
+              <span class="perf-bar-date">${escapeHtml(shortDate)}</span>
+            </div>
+          `;
+        }).join("")
+      : `<p class="muted" style="margin:auto;">Salve seu primeiro registro de hoje para ver o gráfico crescer.</p>`;
+
+    const tbody = document.getElementById("perfTableBody");
+    tbody.innerHTML = history.length
+      ? [...history].reverse().map((h) => `
+          <tr>
+            <td><strong>${escapeHtml(h.date)}</strong></td>
+            <td>${h.tasksDone}/${h.tasksTotal} (${h.pct}%)</td>
+            <td>${h.videosPublished}</td>
+            <td>${h.outreach}</td>
+            <td style="color:var(--green);font-weight:700;">${formatBRL(h.revenue)}</td>
+            <td>${escapeHtml(h.highlight || "—")}</td>
+          </tr>
+        `).join("")
+      : `<tr><td colspan="6" class="muted">Nenhum dia registrado ainda.</td></tr>`;
+  }
+
+  function buildNotebookLmReport() {
+    const st = getState();
+    const history = st.history || [];
+    const closedRev = st.leads.filter((l) => l.stage === "fechado").reduce((a, b) => a + (Number(b.value) || 0), 0);
+    const lines = [
+      `# Relatório Semanal — Gil CreatorOS Planner (${st.profile.handle})`,
+      `Meta mensal: ${formatBRL(st.profile.monthlyGoal)} | Faturamento fechado: ${formatBRL(closedRev)} | Constância: ${st.profile.streakDays} dia(s)`,
+      ``,
+      `## Histórico Dia a Dia`,
+      ...history.map((h) => `- ${h.date}: ${h.tasksDone}/${h.tasksTotal} tarefas (${h.pct}%), ${h.videosPublished} vídeos publicados, ${h.outreach} abordagens de venda, faturamento ${formatBRL(h.revenue)}. Destaque: ${h.highlight || "Sem nota"}`),
+      ``,
+      `## Grade de Vídeos da Semana`,
+      ...st.videos.map((v) => `- [${v.status}] ${v.day} (${v.pillar}): ${v.title}`),
+      ``,
+      `## Funil de Clientes Atual`,
+      ...st.leads.map((l) => `- [${l.stage.toUpperCase()}] ${l.name} (${l.channel}) — ${l.offer} · ${formatBRL(l.value)}`),
+      ``,
+      `## Pergunta para o NotebookLM analisar:`,
+      `Com base neste histórico real, quais 3 ações práticas geraram mais resultado até agora, onde estou travando e qual deve ser minha prioridade máxima nos próximos 7 dias para bater minha meta?`
+    ];
+    return lines.join("\n");
+  }
+
   function renderSettingsForm() {
     const st = getState();
     document.getElementById("cfgName").value = st.profile.name || "";
     document.getElementById("cfgHandle").value = st.profile.handle || "";
     document.getElementById("cfgGoal").value = st.profile.monthlyGoal || 3500;
     document.getElementById("cfgMotto").value = st.profile.motto || "";
+    document.getElementById("cfgSheetUrl").value = st.profile.googleSheetUrl || "";
   }
 
   function buildDiagnosticPlan(input) {
@@ -609,6 +676,7 @@ Ao iniciar uma semana:
     renderOffers();
     renderScripts();
     renderCRM();
+    renderPerformance();
     renderStudioAndKits();
     renderProjects();
     renderSettingsForm();
@@ -1225,6 +1293,67 @@ Ao iniciar uma semana:
       showToast("Plano personalizado aplicado à sua rotina diária!");
     });
 
+    // Desempenho Diário (Registrar hoje, NotebookLM e CSV para Google Sheets)
+    document.getElementById("logDayForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (guardDemoEdit()) return;
+      if (!Array.isArray(realState.history)) realState.history = [];
+      const today = getTodayISO();
+      const tasksDone = realState.tasks.filter((t) => t.done).length;
+      const tasksTotal = realState.tasks.length;
+      const pct = tasksTotal ? Math.round((tasksDone / tasksTotal) * 100) : 0;
+      const videosPublished = realState.videos.filter((v) => v.status === "Publicado").length;
+      const revenue = realState.leads.filter((l) => l.stage === "fechado").reduce((a, b) => a + (Number(b.value) || 0), 0);
+      const entry = {
+        date: today,
+        tasksDone,
+        tasksTotal,
+        pct,
+        videosPublished,
+        outreach: Number(document.getElementById("logOutreach").value) || 0,
+        revenue,
+        highlight: document.getElementById("logHighlight").value.trim()
+      };
+      const idx = realState.history.findIndex((h) => h.date === today);
+      if (idx >= 0) realState.history[idx] = entry;
+      else realState.history.push(entry);
+      await persist();
+      renderPerformance();
+      showToast("Resumo de hoje salvo no histórico!");
+    });
+
+    document.getElementById("copyNotebookLmBtn").addEventListener("click", () => {
+      copyText(buildNotebookLmReport(), "Relatório copiado! Cole como fonte no NotebookLM.");
+    });
+
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const st = getState();
+      const rows = [
+        ["Data", "Tarefas Feitas", "Total Tarefas", "% Concluido", "Videos Publicados", "Abordagens", "Faturamento R$", "Destaque"]
+      ];
+      (st.history || []).forEach((h) => {
+        rows.push([
+          h.date,
+          h.tasksDone,
+          h.tasksTotal,
+          `${h.pct}%`,
+          h.videosPublished,
+          h.outreach,
+          h.revenue,
+          `"${String(h.highlight || "").replace(/"/g, '""')}"`
+        ]);
+      });
+      const csv = rows.map((r) => r.join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `gil-creator-os-desempenho-${getTodayISO()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("CSV baixado! Pronto para importar no Google Sheets.");
+    });
+
     // Configurações
     document.getElementById("settingsForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -1233,6 +1362,7 @@ Ao iniciar uma semana:
       realState.profile.handle = document.getElementById("cfgHandle").value.trim() || "@gillemosai";
       realState.profile.monthlyGoal = Number(document.getElementById("cfgGoal").value) || 3500;
       realState.profile.motto = document.getElementById("cfgMotto").value.trim();
+      realState.profile.googleSheetUrl = document.getElementById("cfgSheetUrl").value.trim();
       await persist();
       renderAll();
       showToast("Configurações salvas!");

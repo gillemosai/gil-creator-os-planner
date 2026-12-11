@@ -40,6 +40,10 @@
           <span class="nav-icon">💼</span>
           <span>Vendas &amp; Scripts</span>
         </button>
+        <button class="nav-item" data-tab="desempenho" type="button">
+          <span class="nav-icon">📈</span>
+          <span>Desempenho</span>
+        </button>
         <button class="nav-item" data-tab="estudio" type="button">
           <span class="nav-icon">🎛️</span>
           <span>Estúdio &amp; IAs</span>
@@ -296,6 +300,69 @@
         <div class="crm-board" id="crmBoard"></div>
       </section>
 
+      <!-- TAB 3A: DESEMPENHO DIÁRIO (SHEETS + NOTEBOOKLM) -->
+      <section id="tab-desempenho" class="tab-panel" aria-label="Desempenho diário e integração Google Sheets e NotebookLM">
+        <div class="section-header">
+          <div>
+            <h3>📈 Desempenho Diário (Google Sheets + NotebookLM)</h3>
+            <p class="muted">Registre o fechamento de cada dia para acompanhar sua evolução real, sincronizar com sua Planilha do Google e analisar no NotebookLM.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a id="openGoogleSheetBtn" class="btn btn-outline hidden" href="#" target="_blank" rel="noopener">📊 Abrir Planilha Google ↗</a>
+            <button id="copyNotebookLmBtn" class="btn btn-orange" type="button">📓 Copiar p/ NotebookLM</button>
+          </div>
+        </div>
+
+        <div class="config-grid">
+          <article class="card">
+            <h4>📌 Registrar Resumo de Hoje</h4>
+            <p class="muted">Puxa automaticamente suas tarefas concluídas, vídeos e faturamento de hoje.</p>
+            <form id="logDayForm" class="stack-form">
+              <label>
+                <span>Quantas abordagens/mensagens de venda você enviou hoje?</span>
+                <input type="number" id="logOutreach" min="0" value="5" required>
+              </label>
+              <label>
+                <span>Destaque, vitória ou aprendizado de hoje (entra no relatório do NotebookLM)</span>
+                <textarea id="logHighlight" placeholder="Ex.: Publiquei o Reels 1, mandei 5 mensagens no LinkedIn e 1 escritório respondeu pedindo demo."></textarea>
+              </label>
+              <button class="btn btn-primary" type="submit">💾 Salvar Registro de Hoje</button>
+            </form>
+          </article>
+
+          <article class="card">
+            <h4>📊 Evolução dos Últimos Dias (% de Tarefas)</h4>
+            <p class="muted">Acompanhe sua constância visualmente sem cobrança excessiva.</p>
+            <div id="perfChart" class="perf-chart"></div>
+          </article>
+        </div>
+
+        <article class="card" style="margin-top: 18px;">
+          <div class="section-header" style="margin-bottom:10px;">
+            <div>
+              <h4>🗓️ Histórico Dia a Dia</h4>
+              <p class="muted">Cada linha pode ser copiada para o Google Sheets ou enviada ao NotebookLM toda semana.</p>
+            </div>
+            <button id="exportCsvBtn" class="btn btn-sm btn-outline" type="button">⬇️ Baixar CSV (Google Sheets)</button>
+          </div>
+          <div class="table-wrap">
+            <table class="perf-table">
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Tarefas</th>
+                  <th>Vídeos Pub.</th>
+                  <th>Abordagens</th>
+                  <th>Faturamento</th>
+                  <th>Destaque do Dia</th>
+                </tr>
+              </thead>
+              <tbody id="perfTableBody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
       <!-- TAB 3B: ESTÚDIO & IAs -->
       <section id="tab-estudio" class="tab-panel" aria-label="Estúdio de vídeo passo a passo e kits para Gemini, Claude e Copilot">
         <div class="section-header">
@@ -353,6 +420,10 @@
                 <span>Lembrete pessoal no topo</span>
                 <input type="text" id="cfgMotto">
               </label>
+              <label>
+                <span>Link da sua Planilha do Google (opcional, privado no seu disco)</span>
+                <input type="url" id="cfgSheetUrl" placeholder="https://docs.google.com/spreadsheets/d/...">
+              </label>
               <button class="btn btn-primary" type="submit">Salvar Alterações</button>
             </form>
           </article>
@@ -384,9 +455,9 @@
     <!-- Navegação Inferior (Celular) -->
     <nav class="mobile-nav" aria-label="Navegação mobile">
       <button class="mobile-nav-item active" data-tab="hoje" type="button"><span>⚡</span><small>Hoje</small></button>
-      <button class="mobile-nav-item" data-tab="diagnostico" type="button"><span>🧠</span><small>Plano IA</small></button>
       <button class="mobile-nav-item" data-tab="videos" type="button"><span>🎬</span><small>Vídeos</small></button>
       <button class="mobile-nav-item" data-tab="vendas" type="button"><span>💼</span><small>Vendas</small></button>
+      <button class="mobile-nav-item" data-tab="desempenho" type="button"><span>📈</span><small>Evolução</small></button>
       <button class="mobile-nav-item" data-tab="estudio" type="button"><span>🎛️</span><small>Estúdio</small></button>
       <button class="mobile-nav-item" data-tab="github" type="button"><span>🚀</span><small>GitHub</small></button>
     </nav>

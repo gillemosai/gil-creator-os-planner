@@ -1,4 +1,4 @@
-const CACHE_NAME = "creator-os-v1";
+const CACHE_NAME = "gil-creator-os-v2";
 const STATIC_ASSETS = [
   "./",
   "./index.html",

@@ -1012,6 +1012,80 @@ code {
   margin-bottom: 5px;
 }
 
+/* Performance Chart & Table */
+.perf-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 190px;
+  padding: 16px 8px 6px;
+  margin-top: 12px;
+  background: rgba(0, 0, 0, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  overflow-x: auto;
+}
+
+.perf-bar-col {
+  flex: 1;
+  min-width: 44px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.perf-bar-pct {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--cyan);
+}
+
+.perf-bar-fill {
+  width: 100%;
+  max-width: 34px;
+  min-height: 8px;
+  border-radius: 8px 8px 3px 3px;
+  background: linear-gradient(180deg, var(--cyan), #0077b6);
+  box-shadow: 0 0 12px rgba(0, 210, 255, 0.25);
+}
+
+.perf-bar-fill.high {
+  background: linear-gradient(180deg, var(--green), #009c6d);
+  box-shadow: 0 0 12px rgba(0, 229, 160, 0.25);
+}
+
+.perf-bar-date {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.perf-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.perf-table th,
+.perf-table td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.perf-table th {
+  color: var(--cyan);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
 /* Modal */
 .modal-overlay {
   position: fixed;

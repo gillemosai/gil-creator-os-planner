@@ -8,6 +8,7 @@ window.CREATOR_OS_DEFAULTS = {
       handle: "@gillemosai",
       monthlyGoal: 3500,
       motto: "Um passo real por dia vale mais que perfeição.",
+      googleSheetUrl: "",
       streakDays: 1,
       lastActiveDate: null
     },
@@ -340,7 +341,19 @@ window.CREATOR_OS_DEFAULTS = {
       bottleneck: "vender",
       format: "misto",
       goal: 3500
-    }
+    },
+    history: [
+      {
+        date: "2026-12-11",
+        tasksDone: 1,
+        tasksTotal: 8,
+        pct: 13,
+        videosPublished: 0,
+        outreach: 0,
+        revenue: 0,
+        highlight: "Lançamento do Gil CreatorOS Planner no GitHub e instalação na barra do PC."
+      }
+    ]
   },
 
   demo: {
@@ -520,6 +533,13 @@ window.CREATOR_OS_DEFAULTS = {
       bottleneck: "vender",
       format: "misto",
       goal: 5000
-    }
+    },
+    history: [
+      { date: "2026-12-07", tasksDone: 5, tasksTotal: 8, pct: 63, videosPublished: 1, outreach: 5, revenue: 0, highlight: "Primeiro Reels postado e 5 mensagens enviadas no Direct." },
+      { date: "2026-12-08", tasksDone: 6, tasksTotal: 8, pct: 75, videosPublished: 1, outreach: 6, revenue: 650, highlight: "Primeiro pacote de vinhetas fechado pelo Direct!" },
+      { date: "2026-12-09", tasksDone: 7, tasksTotal: 8, pct: 88, videosPublished: 2, outreach: 5, revenue: 650, highlight: "Demo do WhatsApp com IA gerou 3 pedidos de orçamento." },
+      { date: "2026-12-10", tasksDone: 6, tasksTotal: 8, pct: 75, videosPublished: 3, outreach: 7, revenue: 2450, highlight: "Clínica fechou implantação do Atendente WhatsApp IA!" },
+      { date: "2026-12-11", tasksDone: 5, tasksTotal: 8, pct: 63, videosPublished: 3, outreach: 5, revenue: 2450, highlight: "Release do Gil CreatorOS Planner publicada no GitHub." }
+    ]
   }
 };
