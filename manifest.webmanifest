@@ -1,0 +1,18 @@
+{
+  "name": "Gil CreatorOS Planner — Conteúdo, Vendas e Portfólio",
+  "short_name": "Gil CreatorOS",
+  "description": "Painel diário local-first para criadores e freelancers de tecnologia organizarem vídeos semanais, vendas sem trava e projetos no GitHub.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#060D19",
+  "theme_color": "#0B1626",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0B1626">
+  <title>Gil CreatorOS Planner — Painel Diário (@gillemosai)</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Barra Lateral (Desktop) -->
+    <aside class="sidebar" aria-label="Navegação principal">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <img src="./assets/icon.svg" alt="" width="38" height="38">
+        </div>
+        <div>
+          <h1 class="brand-title">Gil <span>CreatorOS</span></h1>
+          <p class="brand-sub" id="brandHandle">Planner · @gillemosai</p>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-tab="hoje" type="button">
+          <span class="nav-icon">⚡</span>
+          <span>Hoje</span>
+        </button>
+        <button class="nav-item" data-tab="diagnostico" type="button">
+          <span class="nav-icon">🧠</span>
+          <span>Diagnóstico IA</span>
+        </button>
+        <button class="nav-item" data-tab="videos" type="button">
+          <span class="nav-icon">🎬</span>
+          <span>7 Vídeos</span>
+        </button>
+        <button class="nav-item" data-tab="vendas" type="button">
+          <span class="nav-icon">💼</span>
+          <span>Vendas &amp; Scripts</span>
+        </button>
+        <button class="nav-item" data-tab="estudio" type="button">
+          <span class="nav-icon">🎛️</span>
+          <span>Estúdio &amp; IAs</span>
+        </button>
+        <button class="nav-item" data-tab="github" type="button">
+          <span class="nav-icon">🚀</span>
+          <span>Soluções &amp; GitHub</span>
+        </button>
+        <button class="nav-item" data-tab="config" type="button">
+          <span class="nav-icon">⚙️</span>
+          <span>Configurações</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="storage-pill" id="storageBadge" title="Onde seus dados estão sendo salvos">
+          <span class="dot"></span>
+          <span id="storageText">Verificando...</span>
+        </div>
+        <div class="streak-card">
+          <div class="streak-row">
+            <span>🔥 Constância</span>
+            <strong id="streakDays">1 dia</strong>
+          </div>
+          <p class="streak-hint">Um passo real por dia vale mais que perfeição.</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Conteúdo Principal -->
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="topbar-date" id="todayDate">Carregando data...</p>
+          <h2 class="topbar-greeting" id="greetingTitle">Olá, Gil!</h2>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="font-controls" role="group" aria-label="Tamanho da letra">
+            <button id="fontDecBtn" class="btn btn-ghost btn-sm" type="button" title="Diminuir letra">A-</button>
+            <span id="fontScaleLabel" class="font-scale-label">106%</span>
+            <button id="fontIncBtn" class="btn btn-ghost btn-sm" type="button" title="Aumentar letra">A+</button>
+          </div>
+          <button id="demoModeBtn" class="btn btn-ghost" type="button" title="Alterna entre seus dados reais e dados de exemplo para prints ou GitHub">
+            👁️ Modo Demo: <strong id="demoModeLabel">OFF</strong>
+          </button>
+          <button id="newDayBtn" class="btn btn-outline" type="button" title="Desmarca as tarefas concluídas de ontem para começar o dia zerado">
+            🌅 Novo Dia
+          </button>
+        </div>
+      </header>
+
+      <!-- Banner Modo Demo -->
+      <div id="demoBanner" class="demo-banner hidden" role="status">
+        <span><strong>Modo Portfólio / Demonstração ativo:</strong> seus dados pessoais estão ocultos e seguros. Ideal para gravar vídeos, tirar prints ou publicar no GitHub Pages.</span>
+        <button id="exitDemoBtn" class="btn btn-sm btn-primary" type="button">Voltar aos Meus Dados</button>
+      </div>
+
+      <!-- TAB 1: HOJE -->
+      <section id="tab-hoje" class="tab-panel active" aria-label="Painel do dia">
+        <div class="kpi-grid">
+          <article class="kpi-card accent-cyan">
+            <span class="kpi-label">Progresso de Hoje</span>
+            <div class="kpi-value-row">
+              <strong class="kpi-value" id="kpiTodayPct">0%</strong>
+              <span class="kpi-sub" id="kpiTodayCount">0 de 0 tarefas</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill cyan" id="kpiTodayBar"></div></div>
+          </article>
+
+          <article class="kpi-card accent-orange">
+            <span class="kpi-label">Semana (7 Vídeos)</span>
+            <div class="kpi-value-row">
+              <strong class="kpi-value" id="kpiVideosDone">0/7</strong>
+              <span class="kpi-sub" id="kpiVideosReady">em produção</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill orange" id="kpiVideosBar"></div></div>
+          </article>
+
+          <article class="kpi-card accent-green">
+            <span class="kpi-label">Meta Mensal Extra</span>
+            <div class="kpi-value-row">
+              <strong class="kpi-value" id="kpiRevenue">R$ 0</strong>
+              <span class="kpi-sub" id="kpiRevenueGoal">de R$ 3.000</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill green" id="kpiRevenueBar"></div></div>
+          </article>
+
+          <article class="kpi-card accent-purple">
+            <span class="kpi-label">Funil de Clientes</span>
+            <div class="kpi-value-row">
+              <strong class="kpi-value" id="kpiLeadsActive">0</strong>
+              <span class="kpi-sub" id="kpiLeadsSub">conversas ativas</span>
+            </div>
+            <div class="kpi-mini-note">5 abordagens/dia = clientes reais</div>
+          </article>
+        </div>
+
+        <div class="focus-callout">
+          <div class="focus-callout-left">
+            <span class="pill pill-orange">REGRA DE OURO</span>
+            <h3>Você não precisa viralizar para faturar hoje.</h3>
+            <p>Faça <strong>1 passo de conteúdo</strong>, envie <strong>5 mensagens educadas</strong> com seu showreel ou automação, e avance <strong>1 projeto de portfólio</strong>. Depois descanse sem culpa.</p>
+          </div>
+          <div class="focus-callout-right">
+            <button class="btn btn-primary" data-jump="vendas" type="button">Abrir Scripts de Venda →</button>
+          </div>
+        </div>
+
+        <!-- Checklist em 3 Blocos -->
+        <div class="section-header">
+          <div>
+            <h3>Checklist Diária</h3>
+            <p class="muted">Dividida em 3 blocos curtos para caber na sua rotina sem sobrecarga.</p>
+          </div>
+          <button id="openTaskModalBtn" class="btn btn-primary" type="button">+ Nova Tarefa</button>
+        </div>
+
+        <div class="blocks-grid" id="dailyBlocksGrid">
+          <!-- Renderizado via JS -->
+        </div>
+
+        <!-- Próximo vídeo em foco -->
+        <div class="section-header" style="margin-top: 28px;">
+          <div>
+            <h3>Próximo Vídeo da Fila</h3>
+            <p class="muted">Puxado automaticamente da sua grade semanal de 7 vídeos.</p>
+          </div>
+          <button class="btn btn-ghost" data-jump="videos" type="button">Ver todos os 7 →</button>
+        </div>
+        <div id="nextVideoSpotlight" class="spotlight-card">
+          <!-- Renderizado via JS -->
+        </div>
+      </section>
+
+      <!-- TAB 1B: DIAGNÓSTICO IA -->
+      <section id="tab-diagnostico" class="tab-panel" aria-label="Diagnóstico inicial com IA">
+        <div class="section-header">
+          <div>
+            <h3>🧠 Diagnóstico Inicial &amp; Plano Sob Medida</h3>
+            <p class="muted">Responda 6 perguntas reais. O Gil CreatorOS Planner analisa sua situação, monta seu plano semanal e gera o prompt pronto para Gemini, Claude ou Copilot.</p>
+          </div>
+        </div>
+
+        <div class="config-grid">
+          <article class="card">
+            <h4>1. Conte sua situação atual</h4>
+            <form id="diagnosticForm" class="stack-form">
+              <label>
+                <span>Seu nicho / área de conhecimento</span>
+                <input type="text" id="diagNiche" value="IA aplicada, automações (WhatsApp e jurídico) e vídeos com IA" required>
+              </label>
+              <label>
+                <span>O que você quer vender primeiro?</span>
+                <input type="text" id="diagOffer" value="Vinhetas animadas com IA + Automações de WhatsApp e rotina jurídica" required>
+              </label>
+              <label>
+                <span>Tempo livre realista por dia (durante a semana)</span>
+                <select id="diagTime">
+                  <option value="45">Até 45 min/dia (rotina enxuta pós-trabalho)</option>
+                  <option value="90" selected>1h a 1h30/dia (noite + fins de semana)</option>
+                  <option value="180">2h a 3h+/dia (foco acelerado)</option>
+                </select>
+              </label>
+              <label>
+                <span>Qual seu maior travamento hoje?</span>
+                <select id="diagBottleneck">
+                  <option value="vender" selected>Sei fazer, mas travo na hora de vender</option>
+                  <option value="conteudo">Não sei o que postar todo dia</option>
+                  <option value="tempo">Falta tempo para gravar e editar</option>
+                  <option value="portfolio">Preciso mostrar projetos reais para clientes/recrutadores</option>
+                </select>
+              </label>
+              <label>
+                <span>Formato preferido para os vídeos</span>
+                <select id="diagFormat">
+                  <option value="misto" selected>Misto (100% animado com voz clonada + tela real)</option>
+                  <option value="animado">Sem aparecer (motion graphics + voz clonada / avatar)</option>
+                  <option value="camera">Aparecendo na câmera + demonstração de tela</option>
+                </select>
+              </label>
+              <label>
+                <span>Meta mensal de renda extra para começar (R$)</span>
+                <input type="number" id="diagGoal" value="3500" min="500" step="100" required>
+              </label>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button class="btn btn-primary" type="submit">⚡ Analisar e Gerar Meu Plano</button>
+                <button class="btn btn-orange" id="applyDiagPlanBtn" type="button">✅ Aplicar Plano no Meu Planner</button>
+              </div>
+            </form>
+          </article>
+
+          <article class="card">
+            <h4>2. Análise &amp; Estratégia Recomendada</h4>
+            <div id="diagnosticResult" class="diag-result">
+              <p class="muted">Clique em <strong>"Analisar e Gerar Meu Plano"</strong> para ver seu diagnóstico completo, divisão exata dos minutos do dia e o super-prompt para continuar na sua IA preferida.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- TAB 2: 7 VÍDEOS -->
+      <section id="tab-videos" class="tab-panel" aria-label="Grade semanal de 7 vídeos">
+        <div class="section-header">
+          <div>
+            <h3>Grade Semanal — 7 Vídeos Estratégicos</h3>
+            <p class="muted">Equilíbrio entre Alcance (traz gente nova), Prova Real (mostra sua entrega) e Oferta (traz clientes).</p>
+          </div>
+          <div class="header-actions">
+            <button id="openVideoModalBtn" class="btn btn-primary" type="button">+ Novo Vídeo</button>
+          </div>
+        </div>
+
+        <div class="filter-bar" id="videoFilters">
+          <button class="filter-chip active" data-filter="all" type="button">Todos</button>
+          <button class="filter-chip" data-filter="Alcance" type="button">Alcance</button>
+          <button class="filter-chip" data-filter="Prova Real" type="button">Prova Real</button>
+          <button class="filter-chip" data-filter="Oferta" type="button">Oferta</button>
+          <button class="filter-chip" data-filter="YouTube" type="button">YouTube</button>
+        </div>
+
+        <div class="videos-grid" id="videosGrid">
+          <!-- Renderizado via JS -->
+        </div>
+      </section>
+
+      <!-- TAB 3: VENDAS & SCRIPTS -->
+      <section id="tab-vendas" class="tab-panel" aria-label="Vendas, ofertas e scripts prontos">
+        <div class="section-header">
+          <div>
+            <h3>Suas Ofertas Claras</h3>
+            <p class="muted">Foque em 1 ou 2 ofertas por vez. Clareza vende mais do que tentar oferecer tudo ao mesmo tempo.</p>
+          </div>
+          <button id="openOfferModalBtn" class="btn btn-outline" type="button">+ Nova Oferta</button>
+        </div>
+        <div class="offers-grid" id="offersGrid"></div>
+
+        <div class="section-header" style="margin-top: 30px;">
+          <div>
+            <h3>Scripts Prontos (Copiar em 1 Clique)</h3>
+            <p class="muted">Para quem trava na hora de vender: copie, troque apenas o nome da pessoa e envie sem forçar a barra.</p>
+          </div>
+          <button id="openScriptModalBtn" class="btn btn-outline" type="button">+ Novo Script</button>
+        </div>
+        <div class="scripts-grid" id="scriptsGrid"></div>
+
+        <div class="section-header" style="margin-top: 30px;">
+          <div>
+            <h3>Mini Funil de Clientes (CRM)</h3>
+            <p class="muted">Anote cada pessoa ou empresa que você abordou. O dinheiro vem do acompanhamento calmo.</p>
+          </div>
+          <button id="openLeadModalBtn" class="btn btn-primary" type="button">+ Novo Contato</button>
+        </div>
+        <div class="crm-board" id="crmBoard"></div>
+      </section>
+
+      <!-- TAB 3B: ESTÚDIO & IAs -->
+      <section id="tab-estudio" class="tab-panel" aria-label="Estúdio de vídeo passo a passo e kits para Gemini, Claude e Copilot">
+        <div class="section-header">
+          <div>
+            <h3>🎛️ Estúdio de Vídeo com IA (Passo a Passo)</h3>
+            <p class="muted">Monte sua linha de produção gratuita no Windows ou Linux — marcando cada etapa concluída.</p>
+          </div>
+          <span class="pill pill-green" id="studioProgressPill">0/5 etapas prontas</span>
+        </div>
+
+        <div class="studio-steps-grid" id="studioStepsGrid"></div>
+
+        <div class="section-header" style="margin-top: 30px;">
+          <div>
+            <h3>🤖 Instalar o Agente Orquestrador no Gemini, Claude e Copilot</h3>
+            <p class="muted">O mesmo cérebro de Social Media + Vendas pronto para plugar na IA que você já usa (os arquivos também ficam salvos na pasta <code>kits-ia/</code> do projeto).</p>
+          </div>
+        </div>
+
+        <div class="ai-kits-grid" id="aiKitsGrid"></div>
+      </section>
+
+      <!-- TAB 4: SOLUÇÕES & GITHUB -->
+      <section id="tab-github" class="tab-panel" aria-label="Projetos reais e vitrine no GitHub">
+        <div class="section-header">
+          <div>
+            <h3>Fábrica de Soluções → Vídeos → GitHub</h3>
+            <p class="muted">Cada problema real que você resolve vira 3 ativos de uma vez: 1 vídeo, 1 serviço vendável e 1 projeto que impressiona recrutadores.</p>
+          </div>
+          <button id="openProjectModalBtn" class="btn btn-primary" type="button">+ Novo Projeto</button>
+        </div>
+        <div class="projects-grid" id="projectsGrid"></div>
+      </section>
+
+      <!-- TAB 5: CONFIGURAÇÕES & GITHUB -->
+      <section id="tab-config" class="tab-panel" aria-label="Configurações e backup">
+        <div class="config-grid">
+          <article class="card">
+            <h3>Perfil &amp; Meta Mensal</h3>
+            <p class="muted">Personalize sua meta de renda extra e sua rotina diária.</p>
+            <form id="settingsForm" class="stack-form">
+              <label>
+                <span>Seu nome</span>
+                <input type="text" id="cfgName" required>
+              </label>
+              <label>
+                <span>Seu @ nas redes</span>
+                <input type="text" id="cfgHandle" required>
+              </label>
+              <label>
+                <span>Meta mensal de renda extra (R$)</span>
+                <input type="number" id="cfgGoal" min="100" step="100" required>
+              </label>
+              <label>
+                <span>Lembrete pessoal no topo</span>
+                <input type="text" id="cfgMotto">
+              </label>
+              <button class="btn btn-primary" type="submit">Salvar Alterações</button>
+            </form>
+          </article>
+
+          <article class="card">
+            <h3>Backup &amp; Privacidade (GitHub)</h3>
+            <p class="muted">Seus dados pessoais ficam apenas no seu computador (ou navegador) e nunca entram no código público do GitHub.</p>
+            <div class="config-actions">
+              <button id="exportJsonBtn" class="btn btn-outline" type="button">⬇️ Exportar Backup (.json)</button>
+              <label class="btn btn-outline file-btn">
+                ⬆️ Importar Backup (.json)
+                <input type="file" id="importJsonInput" accept=".json" hidden>
+              </label>
+              <button id="resetDemoBtn" class="btn btn-danger-ghost" type="button">↺ Restaurar Padrão Inicial</button>
+            </div>
+            <div class="info-box">
+              <strong>Como publicar no GitHub e usar no celular:</strong>
+              <ol>
+                <li>Suba a pasta <code>gil-creator-os-planner</code> para um repositório público no seu GitHub (o <code>.gitignore</code> já bloqueia seus dados pessoais).</li>
+                <li>Ative o <strong>GitHub Pages</strong> nas configurações do repositório.</li>
+                <li>Abra o link no celular e toque em <strong>"Adicionar à tela inicial"</strong> para instalar como App!</li>
+              </ol>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Navegação Inferior (Celular) -->
+    <nav class="mobile-nav" aria-label="Navegação mobile">
+      <button class="mobile-nav-item active" data-tab="hoje" type="button"><span>⚡</span><small>Hoje</small></button>
+      <button class="mobile-nav-item" data-tab="diagnostico" type="button"><span>🧠</span><small>Plano IA</small></button>
+      <button class="mobile-nav-item" data-tab="videos" type="button"><span>🎬</span><small>Vídeos</small></button>
+      <button class="mobile-nav-item" data-tab="vendas" type="button"><span>💼</span><small>Vendas</small></button>
+      <button class="mobile-nav-item" data-tab="estudio" type="button"><span>🎛️</span><small>Estúdio</small></button>
+      <button class="mobile-nav-item" data-tab="github" type="button"><span>🚀</span><small>GitHub</small></button>
+    </nav>
+  </div>
+
+  <!-- Modal Genérico -->
+  <div id="modalOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalTitle">Modal</h3>
+        <button id="modalCloseBtn" class="icon-btn" type="button" aria-label="Fechar">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast de Feedback -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./js/default-data.js"></script>
+  <script src="./js/storage.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

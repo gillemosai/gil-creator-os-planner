@@ -1,0 +1,10 @@
+# Dados privados do usuário (nunca sobem para o GitHub)
+data/meus-dados.json
+data/*.backup.json
+
+# Arquivos temporários e sistema
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+*.log
